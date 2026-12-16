@@ -1,10 +1,32 @@
-# Design of AMBA APB Slave UART Wrapper
+# AMBA APB Slave UART: Verilog RTL + Interactive Simulator
 
-A UART (Universal Asynchronous Receiver/Transmitter) wrapped behind an AMBA APB slave interface, written in Verilog — plus an interactive, in-browser simulator that visualizes data physically moving between a CPU, the UART peripheral, and an external serial device.
+![HDL](https://img.shields.io/badge/HDL-Verilog-blue?style=flat-square)
+![Bus](https://img.shields.io/badge/Bus-AMBA%20APB-informational?style=flat-square)
+![Tests](https://img.shields.io/badge/loopback%20tests-5%2F5%20passing-success?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
-**🔴 Live simulator:** https://iamparv7043.github.io/Design-of-AMBA-APB-Slave-UART-Wrapper/
+A full-duplex UART peripheral with an AMBA APB slave interface, so a CPU can drive it through two memory-mapped registers.
+It comes with a **browser-based simulator** that animates bytes moving between the CPU, the UART and an external serial device.
 
----
+**▶ Live simulator: https://iamparv7043.github.io/Design-of-AMBA-APB-Slave-UART-Wrapper/**
+
+## Results
+
+| | |
+|---|---|
+| **Verification** | Self-checking TX→RX loopback testbench: **5/5 bytes pass** (`0xA5, 0x00, 0xFF, 0x3C, 0x81`, including all-zeros and all-ones edge cases) |
+| **Checked per byte** | APB write → `tx_busy` sets and clears → `rx_valid` sets → APB read returns the same byte → `rx_valid` self-clears |
+| **Robustness** | 2-flop RX synchronizer, mid-bit sampling with start-bit glitch rejection, framing-error drop |
+| **Interface** | 2 registers, single-wait-state APB, parameterized `CLK_FREQ` / `BAUD_RATE` (default 50 MHz / 115200) |
+| **Simulator** | Opens in any browser: step one baud period at a time and inject framing errors |
+
+```text
+[95000]   TX  <- 8'ha5
+[1215000] RX  -> 8'ha5   OK: byte matched
+...
+[6015000] RX  -> 8'h81   OK: byte matched
+*** ALL TESTS PASSED ***          (Icarus Verilog)
+```
 
 ## Overview
 
@@ -88,8 +110,15 @@ module apb_uart #(
 
 | File | Description |
 |---|---|
-| `apb_uart.v` | The Verilog module (baud generator, RX synchronizer, TX/RX FSMs, APB slave logic) |
+| `apb_uart_slave.v` | The Verilog module `apb_uart` (baud generator, RX synchronizer, TX/RX FSMs, APB slave logic) |
 | `index.html` | Interactive simulator — see below |
+
+## Run the RTL simulation
+
+```bash
+iverilog -o apb_uart_sim apb_uart_slave.v apb_uart_tb.v && vvp apb_uart_sim
+```
+The testbench ties `tx` back to `rx` and sets `CLK_FREQ / BAUD_RATE = 10` so the simulation finishes quickly.
 
 ## Using the simulator
 
