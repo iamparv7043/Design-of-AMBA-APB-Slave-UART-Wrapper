@@ -1,10 +1,5 @@
 # AMBA APB Slave UART: Verilog RTL + Interactive Simulator
 
-![HDL](https://img.shields.io/badge/HDL-Verilog-blue?style=flat-square)
-![Bus](https://img.shields.io/badge/Bus-AMBA%20APB-informational?style=flat-square)
-![Tests](https://img.shields.io/badge/loopback%20tests-5%2F5%20passing-success?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-
 A full-duplex UART peripheral with an AMBA APB slave interface, so a CPU can drive it through two memory-mapped registers.
 It comes with a **browser-based simulator** that animates bytes moving between the CPU, the UART and an external serial device.
 
